@@ -1,0 +1,29 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: extract_log_analytics
+display_name: Extract Log Analytics (KQL)
+type: command
+
+inputs:
+  la_workspace_id:
+    type: string
+  start_time_utc:
+    type: string
+  end_time_utc:
+    type: string
+
+outputs:
+  jobs_out:
+    type: uri_file
+  activity_out:
+    type: uri_file
+
+code: .
+environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+
+command: >-
+  python extract_la.py
+  --la-workspace-id ${{inputs.la_workspace_id}}
+  --start ${{inputs.start_time_utc}}
+  --end ${{inputs.end_time_utc}}
+  --jobs-out ${{outputs.jobs_out}}
+  --activity-out ${{outputs.activity_out}}

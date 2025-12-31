@@ -1,0 +1,61 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+type: pipeline
+display_name: backup_redundancy_automl_train
+description: End-to-end pipeline: extract LA -> features -> label -> AutoML -> register best
+
+settings:
+  default_compute: azureml:cpu-cluster
+
+inputs:
+  la_workspace_id: "<LOG_ANALYTICS_WORKSPACE_ID>"
+  start_time_utc: "2025-12-01T00:00:00Z"
+  end_time_utc: "2025-12-31T00:00:00Z"
+
+jobs:
+  extract:
+    type: command
+    component: ../components/extract_la/component.yml
+    inputs:
+      la_workspace_id: ${{parent.inputs.la_workspace_id}}
+      start_time_utc: ${{parent.inputs.start_time_utc}}
+      end_time_utc: ${{parent.inputs.end_time_utc}}
+    outputs:
+      jobs_out: {mode: rw_mount}
+      activity_out: {mode: rw_mount}
+
+  features:
+    type: command
+    component: ../components/build_features/component.yml
+    inputs:
+      jobs_in: ${{parent.jobs.extract.outputs.jobs_out}}
+      activity_in: ${{parent.jobs.extract.outputs.activity_out}}
+    outputs:
+      features_out: {mode: rw_mount}
+
+  label:
+    type: command
+    component: ../components/label_optimal/component.yml
+    inputs:
+      features_in: ${{parent.jobs.features.outputs.features_out}}
+    outputs:
+      labeled_out: {mode: rw_mount}
+
+  automl_train:
+    type: automl
+    task: classification
+    primary_metric: weighted_f1_score
+    log_verbosity: info
+
+    training_data: ${{parent.jobs.label.outputs.labeled_out}}
+    target_column_name: optimal_redundancy_class
+
+    limits:
+      timeout_minutes: 60
+      max_trials: 30
+      max_concurrent_trials: 4
+
+    featurization:
+      mode: auto
+
+    # IMPORTANT: for leakage-safe evaluation, you'll later replace with time-based splitting.
+    validation_data_size: 0.15

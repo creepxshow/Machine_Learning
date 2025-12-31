@@ -1,0 +1,20 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: label_optimal_redundancy
+display_name: Label Optimal Redundancy (Teacher Framework)
+type: command
+
+inputs:
+  features_in:
+    type: uri_file
+
+outputs:
+  labeled_out:
+    type: uri_file
+
+code: .
+environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+
+command: >-
+  python label_optimal.py
+  --features-in ${{inputs.features_in}}
+  --labeled-out ${{outputs.labeled_out}}

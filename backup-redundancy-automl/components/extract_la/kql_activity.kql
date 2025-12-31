@@ -1,0 +1,2 @@
+AzureActivity
+| project TimeGenerated, ResourceId, OperationNameValue, ActivityStatusValue, Properties

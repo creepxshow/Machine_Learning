@@ -1,0 +1,23 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: build_features
+display_name: Build Features
+type: command
+
+inputs:
+  jobs_in:
+    type: uri_file
+  activity_in:
+    type: uri_file
+
+outputs:
+  features_out:
+    type: uri_file
+
+code: .
+environment: azureml:AzureML-sklearn-1.0-ubuntu20.04-py38-cpu@latest
+
+command: >-
+  python build_features.py
+  --jobs-in ${{inputs.jobs_in}}
+  --activity-in ${{inputs.activity_in}}
+  --features-out ${{outputs.features_out}}

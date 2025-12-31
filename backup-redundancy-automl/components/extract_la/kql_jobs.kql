@@ -1,0 +1,16 @@
+// Backup jobs template (adjust to your workspace schema)
+// Try AzureDiagnostics first, then ResourceSpecific tables if enabled.
+
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.RECOVERYSERVICES"
+| where Category has "Backup" or OperationName has "Backup"
+| project
+    TimeGenerated,
+    ResourceId,
+    Category,
+    OperationName,
+    ResultType,
+    ResultDescription,
+    DurationMs = todouble(DurationMs_s),
+    CorrelationId = tostring(correlationId_g),
+    Properties
